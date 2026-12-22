@@ -15,6 +15,7 @@ const I = {
   school: "M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5",
   mail: "M4 6h16v12H4zM4 7l8 6 8-6",
   trophy: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4",
+  download: "M12 3v12M7 10l5 5 5-5M5 21h14",
   clip: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 12l2 2 4-4M8.5 17h7",
   people: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.6 3.5 5.6",
 };
@@ -43,6 +44,7 @@ const GROUPS: { label: string; items: { href: string; label: string; desc: strin
     items: [
       { href: "/teams", label: "学校", desc: "合同チームを組む学校", icon: I.school },
       { href: "/staff", label: "スタッフ名簿", desc: "アプリに入れる人", icon: I.people },
+      { href: "/export", label: "データの書き出し", desc: "全部のデータを1つのファイルに（Muse・GAS用）", icon: I.download },
     ],
   },
 ];

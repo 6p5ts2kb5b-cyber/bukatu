@@ -308,6 +308,7 @@ function layoutOf(pathname: string): "wide" | "form" | "full" {
   if (pathname.startsWith("/d/")) return "form";
   if (pathname === "/print" || pathname === "/m" || /^\/notices\/[^/]+$/.test(pathname) || /^\/lineups\/[^/]+$/.test(pathname)) return "full";
   if (["/", "/activities", "/menu", "/notices", "/players", "/lineups", "/staff", "/teams", "/ops", "/dosei"].includes(pathname)) return "wide";
+  if (pathname === "/export") return "form";
   if (/^\/ops\/[^/]+$/.test(pathname)) return "full";
   if (/^\/dosei\/[^/]+$/.test(pathname)) return "full";
   return "form";
