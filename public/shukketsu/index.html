@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>野球部 出欠と予定</title>
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="野球部 出欠">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--board:#123f31;--deep:#0b2b21;--chalk:#f5f7f2;--dim:#b9cbc1;
 --bg:light-dark(#e6ebe3,#0b1d17);--sheet:light-dark(#fff,#14312a);--ink:light-dark(#0f2a21,#eef4ef);--ink2:light-dark(#4a6158,#a9beb4);--rule:light-dark(#cfd9cc,#2b4d43);
@@ -304,7 +303,7 @@ const A={
   psave(){const p=S.add;p.name=p.name.trim();p.email=(p.email||'').trim().toLowerCase();const er=m=>{document.getElementById('p-err').textContent=m;return'stay'};if(p.email&&!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(p.email))return er('メールアドレスの形がちがうようです');if(p.email&&db.people.some(q=>q.id!==p.id&&q.email===p.email))return er('このメールアドレスは、ほかの人で使っています');if(!p.name){document.getElementById('p-err').textContent='名前を入れてください';document.getElementById('p-name').focus();return'stay'}close();mutate(`${p.name}さんを保存しました`,()=>{if(p.kind!=='player')p.school=p.squad='';else delete p.email;if(!p.email)delete p.email;if(p.id)put({c:'person',id:p.id},p);else db.people.push({...p,id:newId()})})},
   pstop(){const id=S.add.id,p=per(id);close();mutate(`${p.name}さんを${p.active?'止めました':'戻しました'}`,()=>{p.active=!p.active})},
   close(){close()},
-  login(){FB.login().catch(e=>{console.error(e);status=e?.code==='auth/popup-closed-by-user'?'':'ログインできませんでした。SafariかChromeで開いて、もう一度押してください。';render()})},
+  login(){FB.login().catch(e=>{console.error(e);const c=e?.code||'';status=/popup-closed|cancelled-popup/.test(c)?'':c==='auth/popup-blocked'?'ログインの画面が止められました。もう一度、下のボタンを押してください。':'ログインできませんでした。SafariかChromeで開いて、もう一度押してください。（'+c+'）';render()})},
   logout(){flush();FB.logout().then(()=>location.reload())},
   open(e){location.hash='k='+e.p;location.reload()},
   qr(e){S.sheet={k:'qr',p:e.p}},
@@ -352,9 +351,10 @@ const fail=m=>e=>{console.error(e);status=m;S.role='';render()};
 function copyBoard(){if(!board)return;const o={},a=add(today(),-14),b=add(today(),150);for(const d of Object.keys(db.days).sort())if(d>=a&&d<=b)o[d]={groups:groups(d)};const j=JSON.stringify(o);if(j===boardJson)return;boardJson=j;FB.set('attBoard/'+board,{days:o}).catch(e=>{boardJson='';console.error(e);toast('保護者の画面に予定を送れませんでした')})}
 function openBoard(id){FB.doc('attBoard/'+id,x=>{db.days={};for(const[d,v]of Object.entries(x?.days||{}))db.days[d]={groups:v.groups||[]};remote()},fail('予定を読めませんでした。電波を確かめて開き直してください。'))}
 async function boot(fb){FB=fb;const m=location.hash.match(/k=([A-Za-z0-9]{20,40})/);
+  const slow=setTimeout(()=>{if(S.role||email)return;status='つながりにくいようです。電波を確かめて、もう一度開いてください。';render()},15000);
   if(m){link=m[1];let first=true;FB.doc('attSheets/'+link,x=>{if(!x||x.active===false){status='このリンクは使えなくなっています。先生に新しいリンクをもらってください。';S.role='';return render()}
       sheets([{...x,id:link}]);S.me=link;S.role='parent';if(first){first=false;remember(per(link));openBoard(x.board)}remote()},fail('このリンクは使えません。もう一度QRコードを読むか、先生に確認してください。'));return}
-  FB.user(async u=>{if(!u){email='';status='';return render()}email=u.email;status='名簿を確かめています…';render();
+  FB.user(async u=>{clearTimeout(slow);if(!u){email='';status='';FB.warm().catch(e=>console.warn('login warm',e?.code));return render()}email=u.email;status='名簿を確かめています…';render();
     const me=await FB.get('staff/'+email).then(x=>x===null||x.active!==false?{t:1,name:x?.name||u.name}:null,()=>null);
     if(me)return teacher(me.name);
     const c=await FB.get('attCoaches/'+email).catch(()=>null);
@@ -378,6 +378,6 @@ const start=x=>{if(x&&x.role!=null&&(!x.role||per(x.me)))S={...S,...x};render()}
 if(LIVE)render();else hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
-<script type="module" src="./fb.js"></script>
+<script type="module" src="./fb.js?v=2" onerror="document.querySelector(&quot;[role=status]&quot;).textContent=&quot;読み込めませんでした。もう一度開いてください。&quot;"></script>
 </body>
 </html>
