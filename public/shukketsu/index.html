@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>野球部 出欠と予定</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="野球部 出欠">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--board:#123f31;--deep:#0b2b21;--chalk:#f5f7f2;--dim:#b9cbc1;
+--bg:light-dark(#e6ebe3,#0b1d17);--sheet:light-dark(#fff,#14312a);--ink:light-dark(#0f2a21,#eef4ef);--ink2:light-dark(#4a6158,#a9beb4);--rule:light-dark(#cfd9cc,#2b4d43);
+--ok:light-dark(#1e7a46,#5fd08f);--off:light-dark(#c42b3b,#ff8d93);--late:light-dark(#8a5c00,#ffcb52);--early:light-dark(#1f5fa8,#8dbdff);--none:light-dark(#5d6f67,#a9beb4);--pick:light-dark(#123f31,#d9efe2);--pickink:light-dark(#fff,#0b2b21);
+--num:"Barlow Condensed","Arial Narrow",sans-serif;--jp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 var(--jp);overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+b.n,.n{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+/* 入り口 */
+.gate{min-height:100vh;background:var(--board);color:var(--chalk);display:grid;align-content:center;padding:32px 0}
+.gate svg{width:min(62vw,250px);display:block;margin:0 0 22px}
+.gate h1{font-size:34px;line-height:1.15;font-weight:900}.gate p{color:var(--dim);margin:10px 0 24px}
+.gate ul{display:grid;gap:12px}
+.gate li button{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;background:var(--chalk);color:#0f2a21;border:0;border-radius:14px;padding:16px 18px;box-shadow:0 3px 0 #06190f}
+.gate li b{color:#0f2a21;font-size:20px;font-weight:900;display:block}.gate li span{font-size:14px;color:#4a6158}
+.gate small{display:block;margin-top:22px;color:var(--dim);font-size:13px}
+/* 頭 */
+header{background:var(--board);color:var(--chalk)}
+header .wrap{display:flex;align-items:center;gap:10px;padding-block:12px}
+header h1{font-size:18px;font-weight:900;line-height:1.25;flex:1}header h1 small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+header button{background:none;border:1px solid #f5f7f255;border-radius:10px;min-height:44px;padding:0 12px;color:var(--chalk);font-size:14px;font-weight:700}
+/* 得点板 */
+.sb{background:var(--board);color:var(--chalk);padding-bottom:20px;border-top:1px solid #f5f7f21f}
+.sb .top{display:flex;align-items:center;gap:8px;padding:14px 0 6px}
+.sb .date{flex:1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sb .date .n{font-size:52px;line-height:.95}.sb .date span{font-weight:900}.sb .date em{font-style:normal;background:#c42b3b;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:700}
+.sb .ar{width:44px;height:44px;border-radius:12px;border:1px solid #f5f7f244;background:none;color:var(--chalk);font-size:22px;line-height:1}
+.sb .what{margin-bottom:14px;display:grid;gap:4px;font-weight:700}.sb .what small{color:var(--dim);font-size:14px;font-weight:500}
+.cnt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);border:2px solid #06190f;border-radius:10px;overflow:hidden}
+.cnt button{background:none;border:0;border-right:1px solid #f5f7f21f;color:var(--chalk);padding:8px 0 10px;display:grid;justify-items:center;gap:2px}
+.cnt button:last-child{border:0}.cnt button:active{background:#ffffff14}
+.cnt span{font-size:13px;font-weight:700;color:var(--dim)}.cnt .n{font-size:44px;line-height:1}
+.cnt .off .n{color:#ff9da2}.cnt .late .n{color:#ffd15e}.cnt .early .n{color:#a4caff}.cnt .none .n{color:#b9cbc1}
+.who{margin-top:12px;display:grid;gap:6px;font-size:15px}.who div{display:grid;grid-template-columns:3.4em 1fr;gap:8px}.who b{font-weight:900}
+/* 大きなボタン */
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.big button{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;min-height:104px;padding:12px 6px;font-weight:900;font-size:16px;line-height:1.3;display:grid;justify-items:center;align-content:center;gap:8px}
+.big svg{width:34px;height:34px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.big .main{background:#c42b3b;border-color:#c42b3b;color:#fff}.big .main svg{stroke:#fff}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+section.b{margin:26px 0}section.b>h2{font-size:20px;font-weight:900;margin-bottom:4px}section.b>p{color:var(--ink2);font-size:14px;margin-bottom:10px}
+.list{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;overflow:hidden}.list>li{padding:12px 14px}.list>li+li{border-top:1px solid var(--rule)}
+.r{display:flex;align-items:center;gap:10px}.r>div{flex:1}.r b{font-weight:900}.sub{color:var(--ink2);font-size:14px}
+/* 出欠の4つのボタン */
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.st button{min-height:46px;border:1.5px solid var(--rule);background:none;border-radius:11px;font-weight:700;font-size:15px;padding:0}
+.st button[aria-pressed=true]{color:light-dark(#fff,#0b1d17);font-weight:900}
+.st .ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}.st .off[aria-pressed=true]{background:var(--off);border-color:var(--off)}
+.st .late[aria-pressed=true]{background:var(--late);border-color:var(--late)}.st .early[aria-pressed=true]{background:var(--early);border-color:var(--early)}
+.hero .st button{min-height:64px;font-size:18px}
+.note{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}.note span{flex:1}.note button,.lnk{background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:700;min-height:44px;padding:0 4px}
+.tag{font-size:13px;font-weight:900;white-space:nowrap}.t-ok{color:var(--ok)}.t-off{color:var(--off)}.t-late{color:var(--late)}.t-early{color:var(--early)}.t-none{color:var(--none)}
+.d{flex:none!important;width:66px;text-align:center;line-height:1.1}.d .n{font-size:27px;display:block}.d span{font-size:13px;font-weight:900}.sat{color:light-dark(#1d4ed8,#9fbaff)}.sun{color:var(--off)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{border:1.5px solid var(--rule);background:var(--sheet);border-radius:99px;min-height:44px;padding:0 15px;font-weight:700;font-size:15px}.chips button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--pickink)}
+.btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--pick);color:var(--pickink);font-weight:900;font-size:17px;padding:0 14px}.btn.gh{background:var(--sheet);color:var(--ink);border:1.5px solid var(--rule)}.btn.red{background:none;color:var(--off);border:1.5px solid var(--off)}
+.btns{display:grid;gap:10px;margin-top:14px}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin-top:12px}
+.in{display:block;width:100%;min-height:48px;margin-top:4px;border:1.5px solid var(--rule);background:var(--bg);border-radius:11px;padding:8px 12px;font-size:16px;color:var(--ink);font-weight:500;-webkit-appearance:none;appearance:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;padding:14px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.seg button{min-height:44px;border:1.5px solid var(--rule);background:none;border-radius:10px;font-weight:700;font-size:14px;padding:0}.seg button[aria-pressed=true]{background:var(--pick);color:var(--pickink);border-color:var(--pick)}.seg .x[aria-pressed=true]{background:var(--off);border-color:var(--off);color:light-dark(#fff,#0b1d17)}
+.mon{display:flex;align-items:center;gap:10px;margin:18px 0 10px}.mon h2{flex:1;text-align:center;font-size:20px;font-weight:900}.mon h2 .n{font-size:34px}.mon button{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--rule);background:var(--sheet);font-size:22px}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:14px;background:var(--sheet)}
+table{border-collapse:separate;border-spacing:0;font-size:14px}th,td{border-bottom:1px solid var(--rule);text-align:center;padding:7px 4px;min-width:42px;font-weight:700}th.name{position:sticky;left:0;background:var(--sheet);text-align:left;min-width:112px;padding-left:12px;border-right:1px solid var(--rule);white-space:nowrap}
+tr.h th{background:light-dark(#dfe7dc,#1b3d34);text-align:left;padding-left:12px}
+td button{background:none;border:0;min-width:40px;min-height:40px;font-weight:900}
+/* 下から出る画面 */
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--sheet);width:100%;max-width:600px;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px 26px;animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.3}}
+.sh h2{font-size:21px;font-weight:900;line-height:1.3}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;background:#0f2a21;color:#fff;border:1px solid #f5f7f244;border-radius:14px;display:flex;align-items:center;gap:12px;padding:4px 8px 4px 16px;min-height:52px;width:max-content;max-width:calc(100vw - 32px);font-weight:700;font-size:15px}body:has(.sh) .toast{bottom:auto;top:12px}.toast button{background:none;border:0;color:#ffd15e;font-weight:900;min-height:44px;white-space:nowrap}
+nav.tab{position:fixed;inset:auto 0 0;background:var(--board);z-index:10;padding-bottom:env(safe-area-inset-bottom)}nav.tab ul{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:760px;margin:auto}
+nav.tab button{width:100%;min-height:62px;background:none;border:0;border-top:4px solid transparent;color:var(--dim);font-weight:700;font-size:14px}nav.tab button[aria-current]{color:#fff;border-color:#f0b429;font-weight:900}
+.qr{background:#fff;padding:14px;border-radius:14px;width:220px;margin:14px auto}.qr svg{display:block;width:100%}.url{overflow-wrap:anywhere;font-size:14px;color:var(--ink2)}
+#print{display:none}@media print{body>*:not(#print){display:none!important}#print{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm;color:#000}body{background:#fff}#print div{border:1px dashed #888;padding:5mm;text-align:center;break-inside:avoid}#print b{font-size:16pt;display:block}#print svg{width:38mm;height:38mm;margin:3mm auto;display:block}#print p{font-size:9.500pt}@page{size:A4;margin:12mm}}
+main{padding-bottom:110px}.empty{padding:26px 16px;text-align:center;color:var(--ink2)}
+.demo{background:#f0b429;color:#2d2000;text-align:center;font-size:13px;font-weight:700;padding:4px 12px}
+</style>
+</head>
+<body>
+<script>window.LIVE=1</script>
+<div id="app"></div><div id="over"></div><div id="tst" role="status"></div><div id="print"></div>
+<script>
+{
+/* ───────── データ置き場 ─────────
+   予定の形（date / groups[division,type,venue,startTime…]）は今の部活アプリと同じ。
+   本番では Store の load / save だけをデータベース用に差し替える。 */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD='日月火水木金土';
+const DIV={main:'連合チーム',top:'トップ',academy:'アカデミー',sakura:'桜のみ',sumiyoshi:'住吉のみ',asabano_sumiyoshi:'浅羽野・住吉'};
+const SCH={sakura:'桜中',asabano:'浅羽野中',sumiyoshi:'住吉中'};
+const TYPES=['練習','部活あり','練習試合','公式戦','大会','合同練習','練習なし','その他'];
+const tl=t=>isOff(t)?'休養日':t;
+const ST={ok:'出席',off:'休み',late:'遅刻',early:'早退'};
+const WHY=['体調不良','通院','家の用事','習い事・塾','学校の用事','その他'];
+const PACK=['水筒','グローブ','ユニフォーム','スパイク','お弁当','軽食','着替え','防寒着'];
+const KIND={player:'選手',teacher:'先生',coach:'外部コーチ'};
+const isOff=t=>['休養日','練習なし','部活なし'].includes(t);
+const grp=(division,type,x={})=>({division,type,venue:'',meetTime:'',meetPlace:'',startTime:'',endTime:'',games:[],packing:[],note:'',...x});
+const newId=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=[];while(a.length<24){for(const b of crypto.getRandomValues(new Uint8Array(32)))if(b<c.length*4&&a.length<24)a.push(c[b%c.length])}return a.join('')};
+const KEY='yakyu-shukketsu-demo-2';
+function sample(){
+  const t=today(),people=[],P=(kind,name,school='',squad='')=>people.push({id:'p'+(people.length+1),kind,name,school,squad,active:true});
+  [['青木 蓮','sumiyoshi','top'],['石川 大和','sumiyoshi','top'],['上田 陽向','sakura','top'],['大野 湊','asabano','top'],['加藤 奏太','sakura','top'],['木村 悠斗','sumiyoshi','top'],['小林 颯太','asabano','top'],['斉藤 律','sakura','academy'],['清水 朝陽','sumiyoshi','academy'],['高田 奏','asabano','academy'],['中村 新','sakura','academy'],['西田 翔','sumiyoshi','academy']].forEach(a=>P('player',...a));
+  ['見本先生 A','見本先生 B','見本先生 C'].forEach(n=>P('teacher',n));['見本コーチ D','見本コーチ E'].forEach(n=>P('coach',n));
+  const days={};
+  for(let i=-3;i<24;i++){const d=add(t,i),w=D(d).getDay(),md=d.slice(5);
+    if(i&&(md>='12-29'||md<='01-03'||w===3)){days[d]={groups:[grp('main','練習なし')]};continue}
+    if(w===6)days[d]={groups:[grp('main','練習試合',{venue:'坂戸市立桜中学校',meetTime:'08:00',meetPlace:'現地',startTime:'09:00',endTime:'15:00',games:[{opponent:'見本中',startTime:'09:00'}],packing:['水筒','ユニフォーム','お弁当']})]};
+    else if(w===0||i===0)days[d]={groups:[grp('top','練習',{venue:'坂戸市立住吉中学校',meetTime:'08:40',startTime:'09:00',endTime:'12:00',packing:['水筒','グローブ','防寒着']}),grp('academy','練習',{venue:'坂戸市立浅羽野中学校',meetTime:'08:40',startTime:'09:00',endTime:'11:30',packing:['水筒','グローブ']})]};
+    else days[d]={groups:[grp('main','練習',{venue:'坂戸市立住吉中学校',startTime:'09:00',endTime:'12:00',packing:['水筒','グローブ']})]}}
+  const att={},A=(i,p,s,x={})=>{const d=add(t,i);(att[d]??={})['p'+p]={s,t:'',r:'',m:'',by:p>12?'本人':'保護者',at:new Date(D(t).getTime()+(6*60+40+p*4)*6e4-(i>0?864e5:0)).toISOString(),...x}};
+  [2,3,6,7,9,12,13,16].forEach(p=>A(0,p,'ok'));A(0,4,'off',{r:'家の用事'});A(0,8,'off',{r:'通院'});A(0,5,'late',{t:'10:00',r:'習い事・塾'});A(0,11,'early',{t:'11:00',r:'家の用事'});A(0,14,'off',{r:'学校の用事'});
+  [2,3,4,6,13,14,16].forEach(p=>A(1,p,'ok'));A(1,9,'off',{r:'家の用事'});A(1,17,'late',{t:'09:30'});
+  return{people,days,att};
+}
+/* 保存先。お試し版はこの端末の中、本番（window.LIVE）は Firebase（fb.js）。push は「変わったところだけ」を受け取る */
+const LIVE=!!window.LIVE;
+let FB=null,link='',email='',board='',boardJson='',status=LIVE?'つないでいます…':'';
+const Demo={load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.people)return x}catch{}return sample()},save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}}};
+let db=LIVE?{people:[],days:{},att:{}}:Demo.load();
+let S={role:'',me:'',view:'home',date:today(),month:today().slice(0,7),span:14,school:'',sheet:null,draft:null,bulk:null,add:null};
+let undo=null,timer=0;
+
+/* ───────── 計算 ───────── */
+const per=id=>db.people.find(p=>p.id===id);
+const act=k=>db.people.filter(p=>p.active&&(!k||p.kind===k));
+// 今の部活アプリの予定（勝ち上がり次第・複数試合など）を、出欠に要る形にそろえる
+function view(g){if(g.v)return g;const lose=g.ifLose&&g.advance==='lose',win=!lose;return{v:1,division:DIV[g.division]?g.division:'main',type:lose?(g.ifLose==='休養日'?'練習なし':'練習'):g.type||'その他',name:win?[g.tournamentName,g.stage].filter(Boolean).join(' '):'',vs:win?[...new Set((g.games||[]).filter(x=>!x.others).map(x=>x.opponent).filter(Boolean))].join('・'):'',maybe:!!(g.ifLose&&!g.advance),venue:(lose?g.loseVenue:g.venue)||'',startTime:(lose?g.loseStart:g.startTime)||'',endTime:(lose?g.loseEnd:g.endTime)||'',meetTime:win&&g.meetTime||'',meetPlace:win&&g.meetPlace||'',packing:Array.isArray(g.packing)?g.packing:[],note:g.note||''}}
+const groups=d=>(db.days[d]?.groups||[]).map(view);
+// 出欠を聞く予定：休養日と、時間の入っていない平日の「部活あり」は聞かない
+const ask=g=>!isOff(g.type)&&!(g.type==='部活あり'&&!g.startTime);
+const live=d=>groups(d).some(ask);
+const hit=(g,p)=>p.kind!=='player'||g.division==='main'||g.division===p.squad||(!p.squad&&(g.division==='top'||g.division==='academy'))||g.division===p.school||(g.division==='asabano_sumiyoshi'&&(p.school==='asabano'||p.school==='sumiyoshi'));
+const mine=(d,p)=>groups(d).filter(g=>ask(g)&&hit(g,p));
+const rec=(d,id)=>db.att[d]?.[id];
+const count=(d,ppl)=>{const c={ok:[],off:[],late:[],early:[],none:[]};ppl.forEach(p=>c[rec(d,p.id)?.s||'none'].push(p));return c};
+const targets=(d,k)=>act(k).filter(p=>mine(d,p).length);
+const md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
+const wd=d=>WD[D(d).getDay()];const wc=d=>({0:'sun',6:'sat'}[D(d).getDay()]||'');
+const rel=d=>d===today()?'今日':d===add(today(),1)?'明日':d===add(today(),-1)?'昨日':'';
+const time=g=>[g.startTime,g.endTime].some(Boolean)?`${g.startTime}〜${g.endTime}`:'時間は未定';
+const line=g=>`${tl(g.type)}${g.name?' '+g.name:''}${g.vs?' 対 '+g.vs:''}${g.maybe?'（勝ち上がり次第）':''}`;
+const hm=at=>{const d=new Date(at);return md(iso(d))+' '+d.getHours()+':'+pad(d.getMinutes())};
+const extra=r=>!r?'':[r.t&&(r.s==='late'?r.t+' ごろ着':r.s==='early'?r.t+' に早退':''),r.r,r.m].filter(Boolean).join('・');
+const horizon=(n,from=today())=>Array.from({length:n},(_,i)=>add(from,i));
+const clone=x=>JSON.parse(JSON.stringify(x));
+function diff(a,b){const o=[],eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y),K=(x,y)=>new Set([...Object.keys(x||{}),...Object.keys(y||{})]);
+  const P=l=>Object.fromEntries(l.map(p=>[p.id,p])),x=P(a.people),y=P(b.people);
+  for(const k of K(x,y))if(!eq(x[k],y[k]))o.push({c:'person',id:k,from:x[k],to:y[k]});
+  for(const k of K(a.days,b.days))if(!eq(a.days[k],b.days[k]))o.push({c:'day',d:k,from:a.days[k],to:b.days[k]});
+  for(const d of K(a.att,b.att))for(const i of K(a.att[d],b.att[d]))if(!eq(a.att[d]?.[i],b.att[d]?.[i]))o.push({c:'att',d,id:i,from:a.att[d]?.[i],to:b.att[d]?.[i]});
+  return o}
+function put(o,v){v=v&&clone(v);if(o.c==='person'){const i=db.people.findIndex(p=>p.id===o.id);if(!v)i>=0&&db.people.splice(i,1);else if(i<0)db.people.push(v);else db.people[i]=v}
+  else if(o.c==='day'){if(v)db.days[o.d]=v;else delete db.days[o.d]}else{const m=db.att[o.d]??={};if(v)m[o.id]=v;else delete m[o.id]}}
+// 元に戻すのは自分が変えたところだけ（その間に入ったほかの人の入力は消さない）
+function mutate(msg,fn){flush();const before=clone(db);fn();const ops=diff(before,db);push(ops);toast(msg,()=>{ops.forEach(o=>put(o,o.from));push(ops.map(o=>({...o,from:o.to,to:o.from})))})}
+function push(ops){if(!LIVE)return Demo.save();if(ops.length)livePush(ops).catch(e=>{console.error(e);toast('保存できませんでした。電波を確かめて、もう一度押してください')})}
+// 時間・理由・ひとことは、打ち終わってからまとめて保存する
+let pend=null,ptm=0;const touch=(d,id)=>{if(pend&&(pend.d!==d||pend.id!==id))flush();pend={c:'att',d,id,to:rec(d,id)};clearTimeout(ptm);ptm=setTimeout(flush,900)};
+function flush(){clearTimeout(ptm);if(!pend)return;const p=pend;pend=null;push([p])}
+addEventListener('pagehide',flush);addEventListener('visibilitychange',()=>document.hidden&&flush());
+function toast(msg,back){undo=back||null;clearTimeout(timer);const t=document.getElementById('tst');t.innerHTML=`<div class="toast"><span>${esc(msg)}</span>${back?'<button data-a="undo">元に戻す</button>':''}</div>`;timer=setTimeout(()=>{t.innerHTML='';undo=null},6000)}
+const who=p=>p.kind==='player'?esc([SCH[p.school],DIV[p.squad]||'チーム未設定'].filter(Boolean).join('・')):'';
+const byMe=id=>S.role==='parent'?'保護者':id===S.me?'本人':'先生';
+
+/* ───────── 部品 ───────── */
+const dbox=d=>`<div class="d ${wc(d)}"><b class="n">${md(d)}</b><span>${rel(d)||wd(d)+'曜'}</span></div>`;
+const btn4=(d,id)=>{const r=rec(d,id);return`<div class="st" role="group" aria-label="${esc(per(id).name)} ${md(d)}の出欠">${Object.entries(ST).map(([k,l])=>`<button class="${k}" data-a="set" data-d="${d}" data-p="${id}" data-s="${k}" aria-pressed="${r?.s===k}">${l}</button>`).join('')}</div>`};
+const noteRow=(d,id)=>{const r=rec(d,id);return r&&r.s!=='ok'?`<div class="note"><span>${esc(extra(r))||'<span class="sub">時間・理由はまだ入っていません</span>'}</span><button data-a="detail" data-d="${d}" data-p="${id}">くわしく</button></div>`:''};
+const what=gs=>gs.map(g=>`<div>${esc(DIV[g.division])}　${esc(line(g))}　${esc(time(g))}<br><small>${[g.venue||'会場は未定',g.meetTime&&'集合 '+g.meetTime+(g.meetPlace?' '+g.meetPlace:''),g.packing?.length&&'持ち物 '+g.packing.join('・'),g.note].filter(Boolean).map(esc).join('／')}</small></div>`).join('');
+const opts=(o,v)=>o.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+const TM=['',...Array.from({length:14*6+1},(_,i)=>pad(6+Math.floor(i/6))+':'+pad(i%6*10))];
+const tmSel=(id,v,f)=>`<select class="in" id="${id}" ${f}>${opts((TM.includes(v)?TM:[...TM,v]).map(t=>[t,t||'未定']),v)}</select>`;
+const icon={edit:'<path d="M5 4h10l4 4v12H5z"/><path d="m8.500 14 2.500 2.500L16 11"/>',cal:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',plus:'<path d="M4 6h16v14H4zM8 3v4M16 3v4M12 10v7M8.500 13.500h7"/>'};
+const big=(a,i,l,m='')=>`<button class="${m}" data-a="go" data-v="${a}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon[i]}</svg>${l}</button>`;
+
+/* ───────── 画面 ───────── */
+function gate(){const c=LIVE?liveGate():`<ul><li><button data-a="role" data-r="parent"><span><b>保護者</b><span>子どもの出欠を入れる</span></span><b aria-hidden="true">›</b></button></li>
+<li><button data-a="role" data-r="teacher"><span><b>先生</b><span>今日の人数、予定づくり、自分の出欠</span></span><b aria-hidden="true">›</b></button></li>
+<li><button data-a="role" data-r="coach"><span><b>外部コーチ</b><span>自分の出欠、今日の人数を見る</span></span><b aria-hidden="true">›</b></button></li></ul>
+<small>お試し版です。名前と予定は見本で、入れた内容はこの端末の中だけに残ります。</small>`;return`<div class="gate"><div class="wrap">
+<svg viewBox="0 0 250 104" aria-hidden="true"><rect x="2" y="2" width="246" height="100" rx="9" fill="#0b2b21" stroke="#f5f7f2" stroke-width="3"/>${[['出席','8','#f5f7f2'],['休み','2','#ff9da2'],['遅刻','1','#ffd15e'],['早退','1','#a4caff']].map(([l,n,c],i)=>`<g transform="translate(${33+i*61} 0)"><text y="30" fill="#b9cbc1" font-size="14" font-weight="700" text-anchor="middle">${l}</text><text y="84" fill="${c}" font-size="56" font-weight="800" font-family="Barlow Condensed,Arial Narrow,sans-serif" text-anchor="middle">${LIVE?"–":n}</text></g>`).join('')}</svg>
+<h1>野球部 出欠と予定</h1><p>桜・浅羽野・住吉 連合チーム</p>
+${c}</div></div>`}
+
+function head(){const p=per(S.me);return`${LIVE?'':'<div class="demo">お試し版：見本の名前と予定です</div>'}<header><div class="wrap"><h1>${S.role==='parent'?esc(p.name)+' さん':'野球部 出欠と予定'}<small>${S.role==='parent'?'保護者の画面':esc(p.name)+'（'+KIND[p.kind]+'）'}</small></h1>${LIVE?(link?(saved().length>1?'<button data-a="who">きょうだい</button>':''):'<button data-a="logout">ログアウト</button>'):'<button data-a="who">人を変える</button><button data-a="out">入り口</button>'}</div></header>`}
+
+function parent(){const p=per(S.me),all=horizon(S.span).filter(d=>groups(d).length),next=all.find(d=>mine(d,p).length);
+  const rest=all.filter(d=>d!==next&&(mine(d,p).length||groups(d).some(g=>isOff(g.type)))),open=all.filter(d=>mine(d,p).length&&!rec(d,p.id));
+  return`<div class="sb"><div class="wrap">${next?`<div class="top"><div class="date"><b class="n">${md(next)}</b><span>${wd(next)}曜</span>${rel(next)?`<em>${rel(next)}</em>`:'<em>次の活動</em>'}</div></div><div class="what">${what(mine(next,p))}</div>`:'<div class="top"><b>この期間に活動はありません</b></div>'}</div></div>
+  <div class="wrap">${next?`<div class="card hero" style="margin-top:-10px;position:relative">${btn4(next,p.id)}${noteRow(next,p.id)}</div>`:''}
+  <section class="b"><h2>この先の予定</h2><p>${open.length?`まだ入れていない日が ${open.length}日あります。`:'全部の日に入っています。'}</p>
+  <div class="chips" style="margin-bottom:12px">${[[7,'1週間'],[14,'2週間'],[31,'1か月']].map(([n,l])=>`<button data-a="span" data-n="${n}" aria-pressed="${S.span===n}">${l}</button>`).join('')}</div>
+  ${open.length>1?`<button class="btn gh" data-a="allok" style="margin-bottom:12px">まだの ${open.length}日を全部「出席」にする</button>`:''}
+  <ul class="list">${rest.map(d=>{const m=mine(d,p);return m.length?`<li><div class="r">${dbox(d)}<div>${m.map(g=>`<b>${esc(line(g))}</b><div class="sub">${esc(time(g))}　${esc(g.venue||'会場は未定')}${g.meetTime?'<br>集合 '+esc(g.meetTime+' '+g.meetPlace):''}</div>`).join('')}</div></div>${btn4(d,p.id)}${noteRow(d,p.id)}</li>`:`<li><div class="r">${dbox(d)}<div class="sub">休養日</div></div></li>`}).join('')||'<li class="empty">この先の予定はまだ入っていません。</li>'}</ul></section></div>`}
+
+function home(){const d=S.date,pl=targets(d,'player'),c=count(d,pl),on=live(d),me=per(S.me),stf=[...act('teacher'),...act('coach')],sc=count(d,stf);
+  const recent=Object.entries(db.att).flatMap(([dd,o])=>Object.entries(o).map(([id,r])=>({dd,id,r}))).filter(x=>x.dd>=today()&&x.r.s!=='ok'&&per(x.id)).sort((a,b)=>b.r.at.localeCompare(a.r.at)).slice(0,5);
+  const w=['off','late','early'].filter(k=>c[k].length);
+  return`<div class="sb"><div class="wrap"><div class="top"><button class="ar" data-a="day" data-n="-1" aria-label="前の日">‹</button><div class="date"><b class="n">${md(d)}</b><span>${wd(d)}曜</span>${rel(d)?`<em>${rel(d)}</em>`:'<button class="ar" style="width:auto;padding:0 12px;font-size:14px" data-a="today">今日へ</button>'}</div><button class="ar" data-a="day" data-n="1" aria-label="次の日">›</button></div>
+  <div class="what">${on?what(groups(d).filter(ask)):groups(d).length?(groups(d).every(g=>isOff(g.type))?'<div>休養日</div>':'<div>部活あり（ふだんの部活。出欠は聞きません）</div>'):'<div>予定が入っていません</div>'}</div>
+  ${on?`<div class="cnt" aria-label="選手の出欠">${[...Object.entries(ST),['none','未回答']].map(([k,l])=>`<button class="${k}" data-a="names" data-s="${k}"><span>${l}</span><b class="n">${c[k].length}</b></button>`).join('')}</div>
+  ${w.length?`<div class="who">${w.map(k=>`<div><b>${ST[k]}</b><span>${c[k].map(p=>esc(p.name)+(rec(d,p.id).t?`（${esc(rec(d,p.id).t)}）`:'')).join('、')}</span></div>`).join('')}</div>`:''}`:''}</div></div>
+  <div class="wrap">${S.role==='teacher'?`<div class="big">${big('input','edit','出欠を<br>入れる','main')}${big('plan','cal','予定を<br>見る')}${big('make','plus','予定を<br>作る')}</div>`:`<div class="big two">${big('plan','cal','予定を見る')}${big('table','edit','一覧表を見る')}</div>`}
+  ${on?`<section class="b"><h2>自分の出欠</h2><div class="card">${btn4(d,me.id)}${noteRow(d,me.id)}</div></section>
+  <section class="b"><h2>先生・外部コーチ</h2><p>来る人 ${sc.ok.length+sc.late.length+sc.early.length}人・未回答 ${sc.none.length}人</p><ul class="list">${stf.map(p=>{const r=rec(d,p.id);return`<li class="r"><div><b>${esc(p.name)}</b> <span class="sub">${KIND[p.kind]}${extra(r)?'・'+esc(extra(r)):''}</span></div><span class="tag t-${r?.s||'none'}">${ST[r?.s]||'未回答'}</span></li>`}).join('')}</ul></section>
+  ${S.role==='teacher'?'<button class="btn gh" data-a="copy">この日の出欠をLINE用にコピー</button>':''}`:''}
+  <section class="b"><h2>新しい連絡</h2><ul class="list">${recent.map(x=>`<li class="r"><div><b>${esc(per(x.id).name)}</b> <span class="tag t-${x.r.s}">${md(x.dd)} ${ST[x.r.s]}</span><div class="sub">${esc(extra(x.r))||'理由なし'}</div></div><span class="sub">${hm(x.r.at)}<br>${esc(x.r.by)}</span></li>`).join('')||'<li class="empty">休み・遅刻・早退の連絡はありません。</li>'}</ul></section></div>`}
+
+const dayNav=()=>`<div class="mon"><button data-a="day" data-n="-1" aria-label="前の日">‹</button><h2><b class="n">${md(S.date)}</b> ${wd(S.date)}曜 ${rel(S.date)}</h2><button data-a="day" data-n="1" aria-label="次の日">›</button></div>`;
+function input(){const d=S.date,sec=(t,l)=>l.length?`<section class="b"><h2>${t}</h2><ul class="list">${l.map(p=>`<li><b>${esc(p.name)}</b> <span class="sub">${who(p)}</span>${btn4(d,p.id)}${noteRow(d,p.id)}</li>`).join('')}</ul></section>`:'';
+  const pl=targets(d,'player').filter(p=>!S.school||p.school===S.school),no=pl.filter(p=>!rec(d,p.id)).length;
+  return`<div class="wrap">${dayNav()}${live(d)?`<div class="chips">${[['','全員'],...Object.entries(SCH)].map(([k,l])=>`<button data-a="school" data-k="${k}" aria-pressed="${S.school===k}">${l}</button>`).join('')}</div>
+  ${no?`<button class="btn gh" style="margin-top:12px" data-a="restok">未回答の選手 ${no}人を「出席」にする</button>`:''}${sec('選手',pl)}${sec('先生',act('teacher'))}${sec('外部コーチ',act('coach'))}`:`<div class="card empty">${groups(d).length?'この日は出欠を聞かない日です。':'この日は予定が入っていません。'}</div>`}</div>`}
+
+const monNav=()=>`<div class="mon"><button data-a="mon" data-n="-1" aria-label="前の月">‹</button><h2>${S.month.slice(0,4)}年 <b class="n">${+S.month.slice(5)}</b>月</h2><button data-a="mon" data-n="1" aria-label="次の月">›</button></div>`;
+const daysIn=m=>{const[y,k]=m.split('-').map(Number);return Array.from({length:new Date(y,k,0).getDate()},(_,i)=>m+'-'+pad(i+1))};
+function plan(){const T=S.role==='teacher',cur=S.month===today().slice(0,7),ds=daysIn(S.month).filter(d=>(T||groups(d).length)&&(!cur||S.past||d>=today()));
+  return`<div class="wrap">${monNav()}${T?'<button class="btn" data-a="go" data-v="make" style="margin-bottom:14px">まとめて予定を作る</button>':''}${cur&&today().slice(8)!=='01'?`<button class="lnk" data-a="past">${S.past?'終わった日をかくす':'終わった日も見る'}</button>`:''}<ul class="list">${ds.map(d=>{const gs=groups(d),c=live(d)?count(d,targets(d,'player')):null;return`<li class="r">${dbox(d)}<div>${gs.length?gs.map(g=>isOff(g.type)?'<span class="sub">休養日</span>':`<b>${esc(line(g))}</b> <span class="sub">${esc(DIV[g.division])}<br>${esc(time(g))}　${esc(g.venue||'会場は未定')}</span>`).join('<br>'):'<span class="sub">空欄</span>'}${c?`<div class="sub">休み ${c.off.length}・遅刻 ${c.late.length}・早退 ${c.early.length}・未回答 ${c.none.length}</div>`:''}</div>${T?`<button class="lnk" data-a="edit" data-d="${d}">${gs.length?'直す':'入れる'}</button>`:''}</li>`}).join('')||'<li class="empty">この月の予定はまだ入っていません。</li>'}</ul></div>`}
+
+const mark=d=>{const g=groups(d)[0];return!g?'':isOff(g.type)?'休':['練習','合同練習','部活あり'].includes(g.type)?'練':g.type==='練習試合'?'試':'他'};
+function make(){const b=S.bulk??={marks:{},venue:'坂戸市立住吉中学校',st:'09:00',en:'12:00',div:'main'},ds=daysIn(S.month),n=Object.keys(b.marks).length;
+  return`<div class="wrap"><section class="b"><h2>予定をまとめて作る</h2><p>先に会場と時間を決めて、日ごとに押していきます。最後に保存します。</p>
+  <div class="card"><label class="f">区分<select class="in" id="b-div" data-b="div">${opts(Object.entries(DIV),b.div)}</select></label><label class="f">会場<input class="in" id="b-venue" data-b="venue" value="${esc(b.venue)}"></label><div class="g2"><label class="f">開始${tmSel('b-st',b.st,'data-b="st"')}</label><label class="f">終了${tmSel('b-en',b.en,'data-b="en"')}</label></div></div></section>
+  ${monNav()}<ul class="list">${ds.map(d=>{const m=d in b.marks?b.marks[d]:mark(d);return`<li><div class="r">${dbox(d)}<div class="seg">${[['練','練習'],['試','練習試合'],['休','休養日'],['','空欄']].map(([k,l])=>`<button class="${k==='休'?'x':''}" data-a="mark" data-d="${d}" data-k="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div></div>${m==='他'?`<div class="sub">${esc(line(groups(d)[0]))}が入っています</div>`:''}</li>`}).join('')}</ul>
+  <div class="btns"><button class="btn" data-a="bulksave"${n?'':' disabled style="opacity:.5"'}>${n?n+'日ぶんを保存する':'日を選ぶと保存できます'}</button></div>
+  <section class="b"><h2>1日ずつ作る</h2><p>集合、持ち物、相手チームまで入れられます。</p><button class="btn gh" data-a="edit" data-d="${S.date}">${md(S.date)} の予定を開く</button></section></div>`}
+
+function table(){const ds=horizon(S.span,S.date).filter(live),row=(t,l)=>`<tr class="h"><th class="name">${t}</th><th colspan="${ds.length}"></th></tr>`+l.map(p=>`<tr><th class="name">${esc(p.name)}</th>${ds.map(d=>{if(!mine(d,p).length)return'<td class="sub">–</td>';const r=rec(d,p.id),s=r?.s||'none',x={ok:'○',off:'休',late:'遅',early:'早',none:'・'}[s];return`<td>${S.role==='teacher'?`<button class="t-${s}" data-a="cell" data-d="${d}" data-p="${p.id}" aria-label="${esc(p.name)} ${md(d)} ${ST[s]||'未回答'}">${x}</button>`:`<span class="t-${s}">${x}</span>`}</td>`}).join('')}</tr>`).join('');
+  return`<div class="wrap"><section class="b"><h2>出欠の一覧表</h2><p>○出席　休・遅・早　・未回答${S.role==='teacher'?'　マスを押すと直せます':''}</p><div class="chips" style="margin-bottom:12px">${[[7,'1週間'],[14,'2週間'],[31,'1か月']].map(([n,l])=>`<button data-a="span" data-n="${n}" aria-pressed="${S.span===n}">${l}</button>`).join('')}</div>${dayNav()}
+  ${ds.length?`<div class="scroll"><table><thead><tr><th class="name">名前</th>${ds.map(d=>`<th class="${wc(d)}"><b class="n" style="font-size:17px">${md(d)}</b><br>${wd(d)}</th>`).join('')}</tr></thead><tbody>${row('選手',act('player'))}<tr><th class="name">来る選手</th>${ds.map(d=>{const c=count(d,targets(d,'player'));return`<td class="n" style="font-size:18px">${c.ok.length+c.late.length+c.early.length}</td>`}).join('')}</tr>${row('先生',act('teacher'))}${row('外部コーチ',act('coach'))}</tbody></table></div>`:'<div class="card empty">この期間に活動はありません。</div>'}</section></div>`}
+
+function roster(){return`<div class="wrap"><section class="b"><h2>名簿</h2><p>選手・先生・外部コーチを足したり、やめた人を止めたりできます。</p><button class="btn" data-a="padd">人を足す</button>${LIVE?'<div class="btns" style="margin-top:10px"><button class="btn gh" data-a="import">今の部活アプリの名簿から取り込む</button><button class="btn gh" data-a="cards">保護者に配るQRカードを印刷する</button></div>':''}</section>${Object.entries(KIND).map(([k,l])=>`<section class="b"><h2>${l}　${act(k).length}人</h2><ul class="list">${db.people.filter(p=>p.kind===k).map(p=>`<li class="r"${p.active?'':' style="opacity:.6"'}><div><b>${esc(p.name)}</b> <span class="sub">${who(p)}${p.active?'':'　止めています'}</span></div>${LIVE&&p.kind==='player'&&p.active?`<button class="lnk" data-a="qr" data-p="${p.id}">リンク</button>`:''}<button class="lnk" data-a="pedit" data-p="${p.id}">直す</button></li>`).join('')}</ul></section>`).join('')}</div>`}
+
+/* ───────── 下から出る画面 ───────── */
+function sheet(){const s=S.sheet;if(!s)return'';let h='';
+  if(s.k==='who'){const l=LIVE?saved():S.role==='parent'?act('player'):act(S.role);h=`<h2>${S.role==='parent'?'お子さんを選ぶ':'名前を選ぶ'}</h2><div class="btns">${l.map(p=>`<button class="btn gh" data-a="pick" data-p="${p.id}">${esc(p.name)}${p.school?`　<span class="sub">${SCH[p.school]}</span>`:''}</button>`).join('')}</div>`}
+  if(s.k==='att'){const p=per(s.p),r=rec(s.d,s.p);h=`<h2>${md(s.d)}（${wd(s.d)}）${esc(p.name)}</h2>${btn4(s.d,s.p)}${r&&r.s!=='ok'?`${r.s!=='off'?`<label class="f">${r.s==='late'?'着く時間':'帰る時間'}${tmSel('a-t',r.t,'data-r="t"')}</label>`:''}<label class="f">理由（入れなくてもよい）</label><div class="chips" style="margin-top:6px">${WHY.map(w=>`<button data-a="why" data-w="${w}" aria-pressed="${r.r===w}">${w}</button>`).join('')}</div><label class="f">ひとこと<input class="in" id="a-m" data-r="m" maxlength="100" value="${esc(r.m)}"></label>`:''}${r?`<p class="sub" style="margin-top:12px">${esc(r.by)}が ${hm(r.at)} に入力</p>`:''}<div class="btns"><button class="btn" data-a="close">できた</button>${r?'<button class="btn red" data-a="clear">未回答に戻す</button>':''}</div>`}
+  if(s.k==='names'){const l=count(S.date,targets(S.date,'player'))[s.s];h=`<h2>${md(S.date)} ${ST[s.s]||'未回答'}　${l.length}人</h2><ul style="margin-top:10px">${l.map(p=>{const r=rec(S.date,p.id);return`<li class="r" style="padding:8px 0;border-bottom:1px solid var(--rule)"><div><b>${esc(p.name)}</b> <span class="sub">${SCH[p.school]}</span>${extra(r)?`<div>${esc(extra(r))}</div>`:''}${r?`<div class="sub">${esc(r.by)} ${hm(r.at)}</div>`:''}</div>${S.role==='teacher'?`<button class="lnk" data-a="cell" data-d="${S.date}" data-p="${p.id}">直す</button>`:''}</li>`}).join('')||'<li class="empty">いません</li>'}</ul><div class="btns"><button class="btn gh" data-a="close">閉じる</button></div>`}
+  if(s.k==='day'){const x=S.draft;h=`<h2>${md(x.date)}（${wd(x.date)}）の予定</h2><label class="f">日にち<input class="in" type="date" id="d-date" data-dt="1" value="${x.date}"></label>${x.groups.map((g,i)=>{const many=(g.games||[]).filter(q=>!q.others).length>1||g.ifLose;const F=(k,l)=>`<label class="f">${l}<input class="in" id="g${i}-${k}" data-g="${i}" data-f="${k}" value="${esc(g[k])}"></label>`,T=(k,l)=>`<label class="f">${l}${tmSel(`g${i}-${k}`,g[k],`data-g="${i}" data-f="${k}"`)}</label>`;return`<div class="card" style="margin-top:14px;background:none"><div class="g2"><label class="f">区分<select class="in" id="g${i}-div" data-g="${i}" data-f="division">${opts(Object.entries(DIV),g.division)}</select></label><label class="f">種類<select class="in" id="g${i}-type" data-g="${i}" data-f="type" data-re="1">${opts([...new Set([...TYPES,g.type])].map(t=>[t,tl(t)]),g.type)}</select></label></div>${isOff(g.type)?'':`${['練習試合','公式戦','大会'].includes(g.type)?(many?`<p class="sub" style="margin-top:10px">${esc(line(view(g)))}<br>試合の組み合わせは、今の部活アプリで直します。</p>`:`<label class="f">相手チーム<input class="in" id="g${i}-opp" data-g="${i}" data-opp="1" value="${esc(g.games?.find(q=>!q.others)?.opponent)}"></label>`):''}${F('venue','会場')}<div class="g2">${T('startTime','開始')}${T('endTime','終了')}${T('meetTime','集合時間')}${F('meetPlace','集合場所')}</div><label class="f">持ち物</label><div class="chips" style="margin-top:6px">${PACK.map(k=>`<button data-a="pack" data-g="${i}" data-k="${k}" aria-pressed="${g.packing.includes(k)}">${k}</button>`).join('')}</div>${F('note','ひとこと')}`}${x.groups.length>1?`<button class="lnk" data-a="gdel" data-g="${i}">この区分を消す</button>`:''}</div>`}).join('')}<button class="lnk" data-a="gadd">＋ 区分を足す（トップとアカデミーが別のとき）</button><div class="btns"><button class="btn" data-a="daysave">保存する</button>${db.days[x.from]?'<button class="btn red" data-a="daydel">この日の予定を消す</button>':''}<button class="btn gh" data-a="close">やめる</button></div>`}
+  if(s.k==='qr'){const p=per(s.p);h=`<h2>${esc(p.name)}さんの専用リンク</h2><p class="sub">このリンクを知っている人は、だれでも${esc(p.name)}さんの出欠を入れられます。本人の保護者にだけ渡してください。</p><div class="qr">${qr(p.id)}</div><p class="url">${esc(urlOf(p.id))}</p><div class="btns">${navigator.share?'<button class="btn" data-a="qshare">LINEなどで送る</button>':''}<button class="btn${navigator.share?' gh':''}" data-a="qcopy">リンクをコピー</button>${s.sure?'<p>今のリンクとQRは使えなくなります。入れた出欠は残ります。</p><button class="btn red" data-a="renew2">新しいリンクに変える</button>':'<button class="btn red" data-a="renew">リンクを作り直す（もれたとき）</button>'}<button class="btn gh" data-a="close">閉じる</button></div>`}
+  if(s.k==='person'){const p=S.add;h=`<h2>${p.id?'名簿を直す':'人を足す'}</h2><label class="f">名前<input class="in" id="p-name" data-p1="name" maxlength="40" value="${esc(p.name)}"></label><p id="p-err" class="t-off" role="alert"></p><label class="f">役割<select class="in" id="p-kind" data-p1="kind" data-re="1">${opts(Object.entries(KIND),p.kind)}</select></label>${p.kind==='player'?`<div class="g2"><label class="f">学校<select class="in" id="p-school" data-p1="school">${opts(Object.entries(SCH),p.school)}</select></label><label class="f">チーム<select class="in" id="p-squad" data-p1="squad">${opts([['','決めていない'],['top','トップ'],['academy','アカデミー']],p.squad)}</select></label></div>`:LIVE?`<label class="f">ログインに使うGoogleのメールアドレス<input class="in" type="email" autocapitalize="off" id="p-email" data-p1="email" value="${esc(p.email)}"></label>${p.kind==='teacher'?'<p class="sub">先生は、今の部活アプリのスタッフ名簿に載っている人だけが入れます。</p>':''}`:''}<div class="btns"><button class="btn" data-a="psave">保存する</button>${p.id&&p.id!==S.me?`<button class="btn red" data-a="pstop">${p.active?'この人を止める':'また使う'}</button>`:''}<button class="btn gh" data-a="close">やめる</button></div>`}
+  return`<div class="ov" data-a="bg"><div class="sh" role="dialog" aria-modal="true" tabindex="-1">${h}</div></div>`}
+
+/* ───────── 描く ───────── */
+let lastSheet='',back=null;
+function render(top){const V={home,input,plan,make,table,roster};
+  document.getElementById('app').innerHTML=!S.role?gate():head()+`<main>${S.role==='parent'?parent():V[S.view]()}</main>`+(S.role==='parent'?'':`<nav class="tab"><ul>${(S.role==='teacher'?[['home','ホーム'],['input','出欠'],['plan','予定'],['table','一覧表'],['roster','名簿']]:[['home','ホーム'],['plan','予定'],['table','一覧表']]).map(([k,l])=>`<li><button data-a="go" data-v="${k}"${S.view===k||(k==='plan'&&S.view==='make')?' aria-current="page"':''}>${l}</button></li>`).join('')}</ul></nav>`);
+  over();if(top)scrollTo(0,0)}
+function over(){const o=document.getElementById('over'),old=o.querySelector('.sh'),y=old?.scrollTop||0,k=S.sheet?S.sheet.k+(S.sheet.p||''):'';o.innerHTML=sheet();const n=o.querySelector('.sh');document.getElementById('app').inert=!!n;document.body.style.overflow=n?'hidden':'';if(n){if(k===lastSheet){n.style.animation='none';n.scrollTop=y}else n.focus()}lastSheet=k;if(!n&&dirty)dirty=false}
+function keep(f){const a=document.activeElement,q=a?.dataset?.a?'[data-a="'+a.dataset.a+'"]'+['d','p','s','k','w','n','g','v'].filter(k=>a.dataset[k]!=null).map(k=>`[data-${k}="${a.dataset[k]}"]`).join(''):'';f();if(q)(document.querySelector('#over '+q)||(S.sheet?null:document.querySelector('#app '+q)))?.focus({preventScroll:true})}
+const setAtt=(d,id,x)=>{const o=db.att[d]??={};o[id]={s:'ok',t:'',r:'',m:'',...o[id],...x,by:byMe(id),at:new Date().toISOString()}};
+const close=()=>{flush();S.sheet=null;S.draft=null;S.add=null};
+const can=id=>S.role==='teacher'||id===S.me;
+
+const A={
+  undo(){if(undo){undo();toast('元に戻しました');if(!per(S.me)&&!LIVE)S.role=''}},
+  role(e){S.role=e.r;S.me=(e.r==='parent'?act('player'):act(e.r))[0]?.id||'';if(!S.me){S.role='';return toast('名簿にまだ人がいません')}S.view='home';S.date=today();return 1},
+  out(){S.role='';close();return 1},who(){S.sheet={k:'who'}},pick(e){if(LIVE){location.hash='k='+e.p;location.reload();return}S.me=e.p;close();return 1},
+  go(e){S.view=e.v;if(e.v==='plan'||e.v==='make')S.month=S.date.slice(0,7);return 1},
+  day(e){S.date=add(S.date,+e.n)},today(){S.date=today()},span(e){S.span=+e.n},school(e){S.school=e.k},past(){S.past=!S.past},
+  mon(e){const[y,m]=S.month.split('-').map(Number);S.month=iso(new Date(y,m-1+ +e.n,1)).slice(0,7)},
+  set(e){if(!can(e.p))return;const same=rec(e.d,e.p)?.s===e.s;if(!same)mutate(`${md(e.d)} ${per(e.p).name}：${ST[e.s]}`,()=>setAtt(e.d,e.p,{s:e.s,t:'',...(e.s==='ok'?{r:'',m:''}:{})}));if(e.s!=='ok')S.sheet={k:'att',d:e.d,p:e.p}},
+  detail(e){S.sheet={k:'att',d:e.d,p:e.p}},cell(e){S.sheet={k:'att',d:e.d,p:e.p}},names(e){S.sheet={k:'names',s:e.s}},
+  why(e){const{d,p}=S.sheet;setAtt(d,p,{r:rec(d,p).r===e.w?'':e.w});touch(d,p)},
+  clear(){const{d,p}=S.sheet;close();mutate('未回答に戻しました',()=>{delete db.att[d][p]})},
+  allok(){const p=per(S.me),l=horizon(S.span).filter(d=>mine(d,p).length&&!rec(d,p.id));mutate(`${l.length}日を出席にしました`,()=>l.forEach(d=>setAtt(d,p.id,{s:'ok'})))},
+  restok(){const l=targets(S.date,'player').filter(p=>(!S.school||p.school===S.school)&&!rec(S.date,p.id));mutate(`${l.length}人を出席にしました`,()=>l.forEach(p=>setAtt(S.date,p.id,{s:'ok'})))},
+  async copy(){const d=S.date,c=count(d,targets(d,'player')),s=count(d,[...act('teacher'),...act('coach')]),nm=l=>l.map(p=>{const t=rec(d,p.id)?.t;return p.name+(t?`（${t}）`:'')}).join('、')||'なし';
+    const x=`【${md(d)}（${wd(d)}）の出欠】\n出席 ${c.ok.length}人\n休み：${nm(c.off)}\n遅刻：${nm(c.late)}\n早退：${nm(c.early)}\n未回答：${nm(c.none)}\n来る先生・コーチ：${nm([...s.ok,...s.late,...s.early])}`;try{await navigator.clipboard.writeText(x);toast('コピーしました。LINEに貼れます')}catch{toast('コピーできませんでした。もう一度押してください')}},
+  mark(e){const m=S.bulk.marks;if(mark(e.d)===e.k)delete m[e.d];else m[e.d]=e.k},
+  bulksave(){const b=S.bulk,l=Object.entries(b.marks);if(!l.length)return;mutate(`${l.length}日ぶんの予定を保存しました`,()=>l.forEach(([d,k])=>{if(!k){delete db.days[d];return}const T={練:'練習',試:'練習試合',休:'練習なし'}[k];const o=db.days[d],x=k==='休'?{}:{venue:b.venue,startTime:b.st,endTime:b.en};
+    // もう予定がある日は、持ち物などを残して種類だけ変える
+    db.days[d]=o?{...o,groups:o.groups.map(g=>({...g,type:T,...(k==='休'?{}:{venue:g.venue||x.venue,startTime:g.startTime||x.startTime,endTime:g.endTime||x.endTime})}))}:{groups:[grp(b.div,T,x)]}}));b.marks={}},
+  edit(e){const d=e.d;S.draft={from:d,date:d,rest:db.days[d]&&{...clone(db.days[d]),groups:undefined},groups:db.days[d]?.groups.length?clone(db.days[d].groups).map(g=>({...grp(g.division,g.type),...g})):[grp([12,1,2,3,4].includes(+d.slice(5,7))?'top':'main','練習')]};S.sheet={k:'day'}},
+  gadd(){S.draft.groups.push(grp('academy','練習'))},gdel(e){S.draft.groups.splice(+e.g,1)},
+  pack(e){const p=S.draft.groups[+e.g].packing,i=p.indexOf(e.k);i<0?p.push(e.k):p.splice(i,1)},
+  daysave(){const x=S.draft;if(x.date!==x.from&&db.days[x.date])return toast(`${md(x.date)}にはもう予定があります。別の日にしてください`);close();mutate(`${md(x.date)}の予定を保存しました`,()=>{if(x.from!==x.date){delete db.days[x.from];if(db.att[x.from]){db.att[x.date]=db.att[x.from];delete db.att[x.from]}}db.days[x.date]={...x.rest,groups:x.groups}})},
+  daydel(){const d=S.draft.from;close();mutate(`${md(d)}の予定を消しました`,()=>{delete db.days[d]})},
+  padd(){S.add={id:'',kind:'player',name:'',school:'sumiyoshi',squad:'top',active:true};S.sheet={k:'person'}},pedit(e){S.add={school:'sumiyoshi',squad:'top',...per(e.p)};S.add.school||='sumiyoshi';S.add.squad??='';S.sheet={k:'person'}},
+  psave(){const p=S.add;p.name=p.name.trim();p.email=(p.email||'').trim().toLowerCase();const er=m=>{document.getElementById('p-err').textContent=m;return'stay'};if(p.email&&!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(p.email))return er('メールアドレスの形がちがうようです');if(p.email&&db.people.some(q=>q.id!==p.id&&q.email===p.email))return er('このメールアドレスは、ほかの人で使っています');if(!p.name){document.getElementById('p-err').textContent='名前を入れてください';document.getElementById('p-name').focus();return'stay'}close();mutate(`${p.name}さんを保存しました`,()=>{if(p.kind!=='player')p.school=p.squad='';else delete p.email;if(!p.email)delete p.email;if(p.id)put({c:'person',id:p.id},p);else db.people.push({...p,id:newId()})})},
+  pstop(){const id=S.add.id,p=per(id);close();mutate(`${p.name}さんを${p.active?'止めました':'戻しました'}`,()=>{p.active=!p.active})},
+  close(){close()},
+  login(){FB.login().catch(e=>{console.error(e);status=e?.code==='auth/popup-closed-by-user'?'':'ログインできませんでした。SafariかChromeで開いて、もう一度押してください。';render()})},
+  logout(){flush();FB.logout().then(()=>location.reload())},
+  open(e){location.hash='k='+e.p;location.reload()},
+  qr(e){S.sheet={k:'qr',p:e.p}},
+  async qcopy(){try{await navigator.clipboard.writeText(urlOf(S.sheet.p));toast('リンクをコピーしました')}catch{toast('コピーできませんでした。リンクを長押ししてください')}},
+  async qshare(){const p=per(S.sheet.p);try{await navigator.share({title:'野球部 出欠と予定',text:`${p.name}さんの出欠を入れるリンクです。`,url:urlOf(p.id)})}catch{}},
+  renew(){S.sheet.sure=true},
+  renew2(){const p=per(S.sheet.p),id=newId();S.sheet={k:'qr',p:id};mutate(`${p.name}さんのリンクを新しくしました`,()=>{put({c:'person',id:p.id});db.people.push({...p,id});for(const m of Object.values(db.att))if(m[p.id]){m[id]=m[p.id];delete m[p.id]}})},
+  async import(){try{const n=await FB.roster(),have=new Set(db.people.map(p=>p.src).filter(Boolean)),mails=new Set(db.people.map(p=>p.email).filter(Boolean));const l=n.filter(p=>!have.has(p.src)&&!(p.email&&mails.has(p.email)));if(!l.length){toast('新しく取り込む人はいませんでした');return}mutate(`${l.length}人を取り込みました`,()=>l.forEach(p=>db.people.push({...p,id:newId(),active:true})))}catch(e){console.error(e);toast('名簿を読めませんでした')}},
+  cards(){const l=act('player');if(!l.length)return toast('選手がまだいません');document.getElementById('print').innerHTML=l.map(p=>`<div><b>${esc(p.name)} さん</b>${qr(p.id)}<p>野球部 出欠と予定<br>スマホのカメラで読むと、出欠を入れられます。<br>このQRは${esc(p.name)}さん専用です。ほかの人に見せないでください。</p></div>`).join('');setTimeout(()=>print(),50)}
+};
+const urlOf=id=>location.origin+location.pathname+'#k='+id;
+function qr(id){const q=FB.qr(urlOf(id)),n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-4 -4 ${n+8} ${n+8}" role="img" aria-label="QRコード" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n+8}" height="${n+8}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+const LS='yakyu-shukketsu-links';
+function saved(){try{const l=JSON.parse(localStorage.getItem(LS));return Array.isArray(l)?l.filter(x=>x&&x.id&&x.name):[]}catch{return[]}}
+function remember(p){try{localStorage.setItem(LS,JSON.stringify([...saved().filter(x=>x.id!==p.id),{id:p.id,name:p.name,school:p.school}]))}catch{}}
+function liveGate(){const l=link?[]:saved();return`${status?`<p role="status">${esc(status)}</p>`:''}${link||!FB||email?(email&&!link?'<ul><li><button data-a="logout"><span><b>別のアカウントで入る</b></span></button></li></ul>':''):`<ul>${l.map(p=>`<li><button data-a="open" data-p="${esc(p.id)}"><span><b>${esc(p.name)} さん</b><span>保護者の画面を開く</span></span><b aria-hidden="true">›</b></button></li>`).join('')}<li><button data-a="login"><span><b>先生・外部コーチ</b><span>Googleでログインする</span></span><b aria-hidden="true">›</b></button></li></ul><small>保護者の方は、学校から配られたお子さん専用のリンクかQRコードから開いてください。ログインはいりません。</small>`}`}
+
+/* ───────── 本番のつなぎ込み（Firebase） ─────────
+   attSheets/{専用リンクの文字} 1人1枚：名前と、日ごとの出欠
+   attBoard/{board}            保護者・コーチ用の予定の写し（必要な項目だけ）
+   attCoaches/{メール}         外部コーチのログイン名簿
+   attConfig/main              board の番号（スタッフだけ読める）
+   activities                  今の部活アプリの予定（スタッフだけ） */
+const PF=['kind','name','kana','school','squad','active','email','src'];
+async function livePush(ops){const F=FB,gone=new Set(ops.filter(o=>o.c==='person'&&!o.to).map(o=>o.id)),fresh=new Set(ops.filter(o=>o.c==='person'&&!o.from).map(o=>o.id)),w=[];
+  for(const o of ops)if(o.c==='person'){
+    if(o.to){const f=Object.fromEntries(PF.map(k=>[k,o.to[k]??'']));f.active=o.to.active!==false;
+      if(!o.from){const days={};for(const[d,m]of Object.entries(db.att))if(m[o.id])days[d]=m[o.id];w.push(F.set('attSheets/'+o.id,{...f,board,days}))}else w.push(F.merge('attSheets/'+o.id,f))}
+    const c=p=>p?.kind==='coach'&&p.email?p.email:'';
+    if(c(o.from)&&c(o.from)!==c(o.to)&&!ops.some(q=>q.c==='person'&&q!==o&&c(q.to)===c(o.from)))w.push(F.del('attCoaches/'+c(o.from)));
+    if(c(o.to))w.push(F.set('attCoaches/'+c(o.to),{sheet:o.id,name:o.to.name,active:o.to.active!==false}))}
+  for(const o of ops){if(o.c==='att'&&!gone.has(o.id)&&!fresh.has(o.id))w.push(F.day('attSheets/'+o.id,o.d,o.to));
+    if(o.c==='day'){if(o.to){const{id,...x}=o.to;const i=id||'d'+o.d;db.days[o.d]&&(db.days[o.d].id=i);w.push(F.merge('activities/'+i,{note:'',...x,date:o.d}))}const old=o.from&&(o.from.id||'d'+o.d);if(old&&!o.to&&!ops.some(q=>q.c==='day'&&q.to?.id===old))w.push(F.del('activities/'+old))}}
+  for(const id of gone)w.push(F.del('attSheets/'+id));
+  await Promise.all(w)}
+const str=v=>typeof v==='string'?v.slice(0,200):'';
+function sheets(l){db.people=l.map(x=>({id:x.id,kind:KIND[x.kind]?x.kind:'player',name:str(x.name),kana:str(x.kana),school:SCH[x.school]?x.school:'',squad:str(x.squad),active:x.active!==false,...(x.email?{email:str(x.email)}:{}),...(x.src?{src:str(x.src)}:{})})).sort((a,b)=>(a.kana||a.name).localeCompare(b.kana||b.name,'ja'));
+  db.att={};for(const x of l)for(const[d,v]of Object.entries(x.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(d)&&v&&ST[v.s])(db.att[d]??={})[x.id]={s:v.s,t:/^\d\d:\d\d$/.test(v.t)?v.t:'',r:str(v.r),m:str(v.m),by:str(v.by),at:str(v.at)};
+  if(pend)(db.att[pend.d]??={})[pend.id]=pend.to}
+let dirty=false;
+function remote(){const a=document.activeElement;if(S.sheet||(a&&a.closest('#app')&&/INPUT|SELECT/.test(a.tagName))){dirty=true;return}dirty=false;keep(render)}
+document.addEventListener('focusout',()=>setTimeout(()=>dirty&&remote(),50));
+const days=l=>{db.days={};for(const x of l){const{date,...y}=x;if(date&&!db.days[date])db.days[date]={...y,groups:Array.isArray(y.groups)?y.groups:[]}}};
+const fail=m=>e=>{console.error(e);status=m;S.role='';render()};
+function copyBoard(){if(!board)return;const o={},a=add(today(),-14),b=add(today(),150);for(const d of Object.keys(db.days).sort())if(d>=a&&d<=b)o[d]={groups:groups(d)};const j=JSON.stringify(o);if(j===boardJson)return;boardJson=j;FB.set('attBoard/'+board,{days:o}).catch(e=>{boardJson='';console.error(e);toast('保護者の画面に予定を送れませんでした')})}
+function openBoard(id){FB.doc('attBoard/'+id,x=>{db.days={};for(const[d,v]of Object.entries(x?.days||{}))db.days[d]={groups:v.groups||[]};remote()},fail('予定を読めませんでした。電波を確かめて開き直してください。'))}
+async function boot(fb){FB=fb;const m=location.hash.match(/k=([A-Za-z0-9]{20,40})/);
+  if(m){link=m[1];let first=true;FB.doc('attSheets/'+link,x=>{if(!x||x.active===false){status='このリンクは使えなくなっています。先生に新しいリンクをもらってください。';S.role='';return render()}
+      sheets([{...x,id:link}]);S.me=link;S.role='parent';if(first){first=false;remember(per(link));openBoard(x.board)}remote()},fail('このリンクは使えません。もう一度QRコードを読むか、先生に確認してください。'));return}
+  FB.user(async u=>{if(!u){email='';status='';return render()}email=u.email;status='名簿を確かめています…';render();
+    const me=await FB.get('staff/'+email).then(x=>x===null||x.active!==false?{t:1,name:x?.name||u.name}:null,()=>null);
+    if(me)return teacher(me.name);
+    const c=await FB.get('attCoaches/'+email).catch(()=>null);
+    if(c?.active){let first=true;FB.col('attSheets',null,l=>{sheets(l);const s=l.find(x=>x.id===c.sheet);if(!s)return fail('名簿に見つかりませんでした。')();S.me=c.sheet;S.role='coach';if(first){first=false;openBoard(s.board)}remote()},fail('出欠を読めませんでした。'));return}
+    status=`${email} は名簿に載っていません。先生に登録をお願いしてください。`;render()})}
+async function teacher(name){try{board=await FB.board(newId())}catch(e){return fail('準備がまだのようです。Firebaseのルールを貼り付けてから、開き直してください。')(e)}
+  let made=false;
+  FB.col('activities',add(today(),-120),(l,cached)=>{days(l);if(S.role)remote();if(!cached)copyBoard()},fail('予定を読めませんでした。'));
+  FB.col('attSheets',null,(l,cached)=>{sheets(l);const s=db.people.find(p=>p.email===email&&p.kind==='teacher');
+    if(!s){if(!cached&&!made){made=true;const id=newId(),p={id,kind:'teacher',name:name||email,school:'',squad:'',active:true,email};push([{c:'person',id,to:p}])}return}
+    S.me=s.id;S.role='teacher';status='';remote()},fail('出欠を読めませんでした。'))}
+window.startLive=boot;
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'){if(ev.target!==b)return;close();return render()}
+  const had=!!S.sheet;if(!had)back=b.dataset;const r=A[b.dataset.a](b.dataset);const v=r instanceof Promise?await r:r;if(v==='stay')return;keep(()=>render(v===1));
+  if(had&&!S.sheet&&back){const q=`#app [data-a="${back.a}"]`+(back.d?`[data-d="${back.d}"]`:'')+(back.p?`[data-p="${back.p}"]`:'')+(back.s?`[data-s="${back.s}"]`:'');document.querySelector(q)?.focus({preventScroll:true})}});
+const field=ev=>{const t=ev.target,x=t.dataset;if(x.r){const{d,p}=S.sheet;if(rec(d,p)&&rec(d,p)[x.r]!==t.value){setAtt(d,p,{[x.r]:t.value});touch(d,p)}}else if(x.b)S.bulk[x.b]=t.value;else if(x.dt){if(t.value)S.draft.date=t.value}else if(x.opp){const g=S.draft.groups[+x.g],o=(g.games||[]).find(q=>!q.others);if(o)o.opponent=t.value;else (g.games??=[]).push({opponent:t.value,startTime:''})}else if(x.g!=null&&x.f)S.draft.groups[+x.g][x.f]=t.value;else if(x.p1)S.add[x.p1]=t.value;if(x.re&&ev.type==='change'){const id=t.id;over();document.getElementById(id)?.focus()}};
+document.addEventListener('input',field);document.addEventListener('change',field);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){close();render()}});
+const hot=LIVE?null:window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=x=>{if(x&&x.role!=null&&(!x.role||per(x.me)))S={...S,...x};render()};
+if(LIVE)render();else hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+<script type="module" src="./fb.js"></script>
+</body>
+</html>

@@ -22,6 +22,7 @@ import {
   where,
   type Firestore,
 } from "firebase/firestore";
+import { syncAttBoard } from "./attBoard";
 import { firebaseApp } from "./firebase";
 
 // ---- 区分（連合チーム／トップ／アカデミー） ----
@@ -783,6 +784,7 @@ export async function createActivity(a: Omit<Activity, "id">): Promise<string> {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+  syncAttBoard();
   return ref.id;
 }
 
@@ -790,10 +792,12 @@ export async function saveActivity(a: Activity): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { id, updatedMs, ...rest } = a;
   await updateDoc(doc(db(), "activities", id), { ...rest, updatedAt: serverTimestamp() });
+  syncAttBoard();
 }
 
 export async function deleteActivity(id: string): Promise<void> {
   await deleteDoc(doc(db(), "activities", id));
+  syncAttBoard();
 }
 
 // 過去に入力した会場・集合場所・相手チーム（入力欄の候補に使う）

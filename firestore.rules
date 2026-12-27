@@ -63,6 +63,37 @@ service cloud.firestore {
       allow create: if okEntry();
       allow update: if okEntry() && request.resource.data.termId == resource.data.termId;
     }
+    // ▼ 出欠アプリ（/shukketsu）ここから
+    // 外部コーチ（attCoaches に載っている人）
+    function isAttCoach() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/attCoaches/$(myEmail()))
+        && get(/databases/$(database)/documents/attCoaches/$(myEmail())).data.active == true;
+    }
+    function attCoachSheet() {
+      return get(/databases/$(database)/documents/attCoaches/$(myEmail())).data.sheet;
+    }
+    match /attCoaches/{email} {
+      allow get: if signedIn() && email == myEmail();
+    }
+    // 1人1枚の出欠。IDは推測できない24文字（＝専用リンク）。変えられるのは出欠だけ
+    match /attSheets/{id} {
+      allow get: if id.size() >= 20 && resource != null && resource.data.active == true;
+      allow list: if isAttCoach();
+      allow update: if id.size() >= 20
+        && resource.data.active == true
+        && (!isAttCoach() || attCoachSheet() == id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['days', 'updatedAt'])
+        && request.resource.data.days is map
+        && request.resource.data.days.size() <= 800
+        && request.resource.data.days.diff(resource.data.days).affectedKeys().size() <= 1
+        && request.resource.data.updatedAt == request.time;
+    }
+    // 予定の写し。IDを知っている人（専用リンクの人・コーチ）だけ読める
+    match /attBoard/{id} {
+      allow get: if id.size() >= 20;
+    }
+    // ▲ 出欠アプリ ここまで
     match /{document=**} {
       allow read, write: if isStaff();
     }

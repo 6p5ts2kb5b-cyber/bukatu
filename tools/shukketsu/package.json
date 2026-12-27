@@ -1,0 +1,1 @@
+{"name":"shukketsu-fb","private":true,"type":"module","scripts":{"build":"esbuild fb.js --bundle --minify --format=esm --outfile=../../public/shukketsu/fb.js"},"dependencies":{"firebase":"12.0.0"},"devDependencies":{"esbuild":"0.25.0"}}
