@@ -1,8 +1,9 @@
 "use client";
 
-// 平日の「部活あり／部活なし」をまとめて入れる画面です。
-// 月を選ぶと、その月の日が並ぶので「あり」「なし」を押していくだけ。最後に「保存」でまとめて登録します。
-// 練習試合などが入っている日は、そのまま残します（ここでは変えません）。
+// 「部活あり／練習試合／休養日」をまとめて入れる画面です。
+// 月を選ぶと、その月の日が並ぶので押していくだけ。最後に「保存」でまとめて登録します。
+// 練習試合の相手・会場は、保存したあと、その日の「相手・会場を入れる」から入れます。
+// 大会・公式戦などが入っている日は、そのまま残します（ここでは変えません）。
 
 import Link from "next/link";
 import { holidayName } from "@/lib/holidays";
@@ -22,7 +23,7 @@ import {
   type DivisionKey,
 } from "@/lib/activities";
 
-type Mark = "あり" | "なし" | "";
+type Mark = "あり" | "試合" | "なし" | "";
 
 function ym(offset = 0): string {
   const d = new Date();
@@ -79,12 +80,15 @@ export default function BulkPage() {
     const g = a?.groups.find((x) => x.division === division);
     if (!g) {
       // ほかの区分で練習試合などが入っている日は、ここでは触らない
-      const busy = a?.groups.find((x) => x.type !== "部活あり" && x.type !== "部活なし" && x.type !== "練習なし");
+      const busy = a?.groups.find(
+        (x) => !["部活あり", "部活なし", "練習", "練習なし", "練習試合"].includes(x.type),
+      );
       return busy ? { mark: "", other: busy.type } : { mark: "" };
     }
-    if (g.type === "部活あり") return { mark: "あり" };
+    if (g.type === "部活あり" || g.type === "練習") return { mark: "あり" };
+    if (g.type === "練習試合") return { mark: "試合" };
     if (g.type === "部活なし" || g.type === "練習なし") return { mark: "なし" };
-    return { mark: "", other: g.type }; // 練習試合など → ここでは変えない
+    return { mark: "", other: g.type }; // 大会・公式戦など → ここでは変えない
   };
   const shown = (date: string): Mark => (date in marks ? marks[date] : current(date).mark);
   const changed = Object.keys(marks).filter((d) => marks[d] !== current(d).mark);
@@ -116,8 +120,9 @@ export default function BulkPage() {
       for (const date of changed) {
         const mk = marks[date];
         const a = acts.find((x) => x.date === date);
-        // 土日・祝日は「練習」「練習なし」、平日は「部活あり」「部活なし」
-        const type = isWeekend(date) ? (mk === "あり" ? "練習" : "練習なし") : mk === "あり" ? "部活あり" : "部活なし";
+        // 土日・祝日は「練習」「練習なし」、平日は「部活あり」「部活なし」。練習試合はどちらも「練習試合」
+        const type =
+          mk === "試合" ? "練習試合" : isWeekend(date) ? (mk === "あり" ? "練習" : "練習なし") : mk === "あり" ? "部活あり" : "部活なし";
         if (!a) {
           if (mk) await createActivity({ date, note: "", groups: [{ ...newGroup(division, date), type }] });
           continue;
@@ -146,8 +151,8 @@ export default function BulkPage() {
     <>
       <PageHead
         kicker="QUICK"
-        title="部活あり・休養日をまとめて入力"
-        lead="日ごとに「部活あり」「休養日」「空欄」を押して、最後に保存するだけ。"
+        title="部活あり・練習試合・休養日をまとめて入力"
+        lead="日ごとに「部活あり」「練習試合」「休養日」「空欄」を押して、最後に保存するだけ。"
         action={
           <Link href="/activities" className="btn btn--ghost btn--small shrink-0">
             予定へ
@@ -231,7 +236,7 @@ export default function BulkPage() {
       {acts && (
         <>
           <p className="group-label">
-            {m}月　部活あり {count("あり")}日・休養日 {count("なし")}日・空欄 {count("")}日
+            {m}月　部活あり {count("あり")}日・練習試合 {count("試合")}日・休養日 {count("なし")}日・空欄 {count("")}日
           </p>
           <ul className="qk">
             {days.map((d) => {
@@ -263,6 +268,14 @@ export default function BulkPage() {
                       </button>
                       <button
                         type="button"
+                        className="qk__btn qk__btn--game"
+                        aria-pressed={mk === "試合"}
+                        onClick={() => setMarks({ ...marks, [d]: "試合" })}
+                      >
+                        練習試合
+                      </button>
+                      <button
+                        type="button"
                         className="qk__btn qk__btn--off"
                         aria-pressed={mk === "なし"}
                         onClick={() => setMarks({ ...marks, [d]: "なし" })}
@@ -279,11 +292,18 @@ export default function BulkPage() {
                       </button>
                     </span>
                   )}
+                  {!cur.other && cur.mark === "試合" && mk === "試合" && (
+                    <Link href={`/activities/${acts.find((x) => x.date === d)!.id}`} className="qk__game-link">
+                      相手・会場を入れる →
+                    </Link>
+                  )}
                 </li>
               );
             })}
           </ul>
-          <p className="f-hint">再登校・会場・持ち物などは、保存したあと予定の画面でその日を開いて入れます。</p>
+          <p className="f-hint">
+            練習試合の相手・会場、再登校・持ち物などは、保存したあと、その日の「相手・会場を入れる」か予定の画面で入れます。
+          </p>
         </>
       )}
 

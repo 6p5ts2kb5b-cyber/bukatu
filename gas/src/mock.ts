@@ -2,7 +2,7 @@
 // ?mock=staff / ?mock=ops / ?mock=denied / ?mock=nologin / ?mock=fail で状態を切り替えます。
 import { setMockServer, type BootResult, type WriteOp } from "./shim/gas";
 
-const KEY = "bukatu-mock-db";
+const KEY = "bukatu-mock-db-v2";
 type DB = Record<string, Record<string, Record<string, unknown>>>;
 
 function load(): DB {
@@ -22,6 +22,25 @@ function load(): DB {
   ["軽食", "お弁当", "水筒", "着替え", "筆記用具", "メモ帳", "野球note", "半袖", "短パン", "ユニフォーム", "グローブ", "スパイク", "帽子", "防寒着", "雨具"].forEach((n, i) =>
     put("packingItems", `item${String(i + 1).padStart(2, "0")}`, { name: n, order: i + 1, active: true }),
   );
+  // 見本の予定（デモ用。今日から数日先までを、日付をずらして作る）
+  const day = (n: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const g = (division: string, type: string, extra: Record<string, unknown> = {}) => ({
+    division, type, tournamentName: "", stage: "", venue: "", venueAddress: "", venueStation: "",
+    reserveDate: "", reserveVenue: "", reserveVenueAddress: "", reserveVenueStation: "", reserveDate2: "", reserveVenue2: "",
+    leagueRule: "", ifLose: "", decideDate: "", loseVenue: "", loseStart: "", loseEnd: "", advance: "",
+    startTime: "", endTime: "", meetTime: "", meetPlace: "", packing: [], returnToSchool: false, returnTime: "",
+    games: [], partners: [], note: "", ...extra,
+  });
+  const game = (opponent: string, startTime: string) => ({ opponent, startTime, sh: null, sa: null });
+  put("activities", "demo1", { date: day(1), note: "", groups: [g("top", "練習", { venue: "坂戸市立住吉中学校", startTime: "09:00", endTime: "12:00", meetTime: "08:40", meetPlace: "現地", packing: ["水筒", "グローブ", "防寒着"] })] });
+  put("activities", "demo2", { date: day(3), note: "", groups: [g("top", "練習試合", { venue: "坂戸市立桜中学校", startTime: "09:00", endTime: "15:00", meetTime: "08:30", games: [game("見本中", "09:00"), game("", "11:30")] }), g("academy", "練習", { venue: "坂戸市立浅羽野中学校", startTime: "13:00", endTime: "16:00" })] });
+  put("activities", "demo3", { date: day(6), note: "", groups: [g("top", "練習試合", {})] });
+  put("activities", "demo4", { date: day(10), note: "", groups: [g("sumiyoshi", "部活あり")] });
+  put("activities", "demo5", { date: day(13), note: "", groups: [g("top", "大会", { tournamentName: "見本杯", venue: "", startTime: "", meetTime: "" })] });
   return db;
 }
 function save(db: DB) {

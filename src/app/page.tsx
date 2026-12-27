@@ -6,12 +6,13 @@
 //   ② スコアボード：次の予定1件。区分ごとのボードに、時刻のマス目とランプの列
 //   ③ 要確認：赤・黄のものだけを日付ごとに
 //   ④ その先の予定：1行ずつ、ランプの列だけ
-// ホームは見るだけ。入力は、行や「詳細」を押した先の画面でします。
+// いちばん上は入り口（予定を入れる・印刷する・送る）。その下は見るだけで、入力は押した先の画面でします。
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ErrorText, Loading } from "@/components/ui";
 import { LeaguePanel } from "@/components/LeaguePanel";
+import { HomeActions } from "@/components/HomeActions";
 import {
   isRef,
   listUpcoming,
@@ -179,6 +180,7 @@ export default function Home() {
   if (!next) {
     return (
       <div className="home">
+        <HomeActions />
         <div className="home-empty">
           <p className="home-empty__title">これからの予定はまだありません</p>
           <p>次の練習や試合を登録すると、ここに準備の状況が出ます。</p>
@@ -195,6 +197,7 @@ export default function Home() {
 
   return (
     <div className="home">
+      <HomeActions />
       <div className="home-head">
         <p className="home-head__title">準備の状況</p>
         <a href="#issues" className={`tally tally--${tally}`}>

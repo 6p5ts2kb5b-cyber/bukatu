@@ -334,3 +334,290 @@
   white-space: pre-wrap;
   word-break: break-all;
 }
+
+/* ═════ まとめて入力：練習試合 ═════ */
+.qk__btns {
+  grid-template-columns: 1fr 1fr 1fr 0.7fr;
+  gap: 5px;
+}
+.qk__btn {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.qk__btn--game[aria-pressed="true"] {
+  background: #1f5fa8;
+  border-color: #1f5fa8;
+  color: #fff;
+}
+.qk__game-link {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: -2px;
+  font-family: var(--jp);
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f5fa8;
+  text-decoration: none;
+  padding: 2px 0 4px;
+}
+
+/* ═════ ホームの入り口（予定を入れる・印刷する・送る） ═════ */
+.ha {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.ha__title {
+  margin: 0;
+  padding: 2px 2px 0;
+  font-family: var(--jp);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+}
+.ha__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ha-card__btn {
+  width: 100%;
+  min-height: 116px;
+  padding: 14px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--jp);
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgb(15 42 33 / 0.06);
+  transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ha-card__btn:active {
+  transform: scale(0.97);
+}
+.ha-card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--board);
+  color: var(--chalk);
+}
+.ha-card__icon svg {
+  width: 26px;
+  height: 26px;
+}
+.ha-card--in .ha-card__icon,
+.ha-card__icon--in {
+  background: var(--stitch);
+}
+.ha-card__verb {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+}
+.ha-card__sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+  line-height: 1.35;
+  text-align: center;
+}
+.ha-card__inline {
+  display: none;
+}
+
+/* 行き先の一覧（シートの中・PCの面の中） */
+.ha-dests {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ha-dests > li + li {
+  border-top: 1px solid var(--rule);
+}
+.ha-dest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 4px 10px 6px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--jp);
+}
+.ha-dest__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ha-dest__title {
+  font-size: 16px;
+  font-weight: 800;
+}
+.ha-dest__desc {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+/* スマホ：下から出る選ぶ画面 */
+.ha-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ha-sheet__box {
+  width: 100%;
+  max-width: 36rem;
+  background: var(--sheet);
+  border-radius: 22px 22px 0 0;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.ha-sheet__grip {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--rule);
+  margin: 2px auto 10px;
+}
+.ha-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+}
+.ha-sheet__head .ha-card__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.ha-sheet__head .ha-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+.ha-sheet__title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--jp);
+  font-size: 19px;
+  font-weight: 900;
+}
+.ha-sheet__close {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule);
+  background: #fff;
+  font-family: var(--jp);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ha-sheet {
+    animation: fade-in 0.18s ease both;
+  }
+  .ha-sheet__box {
+    animation: sheet-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+}
+
+/* PC：3つの面に行き先をそのまま並べる */
+@media (min-width: 1024px) {
+  .home:has(.home__next) {
+    grid-template-areas:
+      "acts acts"
+      "head head"
+      "next issues"
+      "later issues";
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .ha {
+    grid-area: acts;
+    margin-bottom: 28px;
+  }
+  .ha__grid {
+    gap: 16px;
+  }
+  .ha-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    padding: 16px 18px 8px;
+  }
+  .ha-card__btn {
+    pointer-events: none;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .ha-card__btn .ha-card__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .ha-card__verb {
+    font-size: 19px;
+  }
+  .ha-card__sub {
+    display: none;
+  }
+  .ha-card__inline {
+    display: block;
+  }
+  .ha-dest:hover .ha-dest__title {
+    color: var(--board);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ha-sheet {
+    display: none;
+  }
+}
+.ha-card {
+  display: flex;
+}
+.ha-card__btn {
+  flex: 1;
+}
+.ha-card__sub {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1024px) {
+  .ha-card__btn {
+    flex: none;
+  }
+}
